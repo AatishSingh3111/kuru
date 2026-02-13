@@ -166,12 +166,12 @@
         }
 
         .sticker.changed {
-            animation: stickerChange 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            animation: stickerChange 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
 
         @keyframes stickerChange {
             0% { transform: scale(1) rotate(0deg); }
-            50% { transform: scale(0.7) rotate(180deg); }
+            50% { transform: scale(0.8) rotate(180deg); opacity: 0.5; }
             100% { transform: scale(1) rotate(360deg); }
         }
 
@@ -181,8 +181,18 @@
             margin: 20px 0;
             min-height: 40px;
             font-weight: 500;
-            animation: fadeIn 0.5s ease-out;
             line-height: 1.6;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+        
+        .message.updating {
+            animation: messageUpdate 0.5s ease;
+        }
+        
+        @keyframes messageUpdate {
+            0% { opacity: 1; transform: translateY(0); }
+            50% { opacity: 0; transform: translateY(-10px); }
+            100% { opacity: 1; transform: translateY(0); }
         }
 
         .buttons {
@@ -233,6 +243,7 @@
             color: var(--text-light);
             animation: pulseGlow 2.5s infinite;
             transform-origin: center;
+            transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
 
         @keyframes pulseGlow {
@@ -257,7 +268,10 @@
             background: linear-gradient(135deg, var(--accent) 0%, #ff5252 100%);
             color: var(--text-light);
             position: absolute;
-            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            transition: left 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), 
+                        top 0.6s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        transform 0.3s ease,
+                        box-shadow 0.3s ease;
             z-index: 100;
         }
 
@@ -272,8 +286,9 @@
 
         @keyframes wobble {
             0%, 100% { transform: rotate(0deg); }
-            25% { transform: rotate(-10deg); }
-            75% { transform: rotate(10deg); }
+            25% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+            75% { transform: rotate(-3deg); }
         }
 
         .celebration {
@@ -603,12 +618,16 @@
                 noBtn.textContent = noTexts[noTexts.length - 1];
             }
 
-            // Update message
-            if (attempts < messages.length) {
-                message.textContent = messages[attempts];
-            } else {
-                message.textContent = messages[messages.length - 1];
-            }
+            // Update message with animation
+            message.classList.add('updating');
+            setTimeout(() => {
+                if (attempts < messages.length) {
+                    message.textContent = messages[attempts];
+                } else {
+                    message.textContent = messages[messages.length - 1];
+                }
+                setTimeout(() => message.classList.remove('updating'), 500);
+            }, 250);
 
             // Make Yes button bigger progressively
             const yesBtn = document.querySelector('.yes-btn');
